@@ -1,0 +1,40 @@
+/* index.css: global styles that apply to the whole app */
+
+/* Colours stored as variables so we can reuse them everywhere */
+:root {
+  --primary: #4f46e5;
+  --primary-dark: #4338ca;
+  --income: #16a34a;
+  --expense: #dc2626;
+  --bg: #f3f4f6;
+  --card: #ffffff;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+}
+
+:root[data-theme="dark"] {
+  --primary: #a5b4fc;
+  --primary-dark: #818cf8;
+  --income: #4ade80;
+  --expense: #f87171;
+  --bg: #10151f;
+  --card: #1b2330;
+  --text: #e5e7eb;
+  --muted: #a6b0c1;
+  --border: #344052;
+}
+
+/* Make sizing predictable: padding is included in an element's width */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+button, input, select, textarea { color: inherit; }

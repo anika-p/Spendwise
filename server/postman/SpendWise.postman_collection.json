@@ -1,0 +1,526 @@
+{
+  "info": {
+    "name": "SpendWise API",
+    "description": "Authentication, transaction search and CRUD, account, planning, recurring schedule, and CSV export requests. Keep the Postman cookie jar enabled.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5011"
+    },
+    {
+      "key": "transactionId",
+      "value": ""
+    },
+    {
+      "key": "demoName",
+      "value": "SpendWise Demo"
+    },
+    {
+      "key": "demoEmail",
+      "value": "spendwise-demo@example.com"
+    },
+    {
+      "key": "demoPassword",
+      "value": "DemoPass1234"
+    },
+    {
+      "key": "newDemoPassword",
+      "value": "DemoPass5678"
+    },
+    {
+      "key": "accountId",
+      "value": ""
+    },
+    {
+      "key": "goalId",
+      "value": ""
+    },
+    {
+      "key": "recurringId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register account (POST 201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{demoName}}\",\n  \"email\": \"{{demoEmail}}\",\n  \"password\": \"{{demoPassword}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Login (POST 200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{demoEmail}}\",\n  \"password\": \"{{demoPassword}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Get my profile (GET 200)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        },
+        {
+          "name": "Update profile (PATCH 200)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{demoName}} Updated\",\n  \"email\": \"{{demoEmail}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/profile"
+          }
+        },
+        {
+          "name": "Change password (PATCH 200)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"{{demoPassword}}\",\n  \"newPassword\": \"{{newDemoPassword}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/change-password"
+          }
+        },
+        {
+          "name": "Logout (POST 200)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "List transactions (GET 200)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/transactions?page=1&limit=10&sortBy=date&sortOrder=desc"
+      },
+      "description": "Returns { data, pagination }. Edit query values to try search, type, category, month, dateFrom/dateTo, minAmount/maxAmount, accountId, page, limit, and sortBy/sortOrder."
+    },
+    {
+      "name": "Create transaction (POST 201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "  pm.collectionVariables.set('transactionId', pm.response.json()._id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"description\": \"Postman lunch\",\n  \"amount\": 250,\n  \"type\": \"Expense\",\n  \"category\": \"Food\",\n  \"date\": \"2026-12-10\",\n  \"notes\": \"Added from Postman\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/transactions"
+      }
+    },
+    {
+      "name": "Get one transaction (GET 200)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/transactions/{{transactionId}}"
+      }
+    },
+    {
+      "name": "Update transaction (PUT 200)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"description\": \"Postman lunch updated\",\n  \"amount\": 300,\n  \"type\": \"Expense\",\n  \"category\": \"Food\",\n  \"date\": \"2026-12-10\",\n  \"notes\": \"Updated from Postman\"\n}"
+        },
+        "url": "{{baseUrl}}/api/transactions/{{transactionId}}"
+      }
+    },
+    {
+      "name": "Delete transaction (DELETE 200)",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/transactions/{{transactionId}}"
+      }
+    },
+    {
+      "name": "Invalid transaction id (GET 400)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/transactions/not-an-object-id"
+      }
+    },
+    {
+      "name": "Valid id but missing record (GET 404)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/transactions/000000000000000000000000"
+      }
+    },
+    {
+      "name": "Invalid transaction body (POST 400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"description\": \"x\",\n  \"amount\": -10,\n  \"type\": \"Unknown\",\n  \"category\": \"Not a category\",\n  \"date\": \"not-a-date\"\n}"
+        },
+        "url": "{{baseUrl}}/api/transactions"
+      }
+    },
+    {
+      "name": "Export filtered transactions CSV",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/transactions/export.csv?dateFrom=2026-01-01&dateTo=2026-12-31"
+      }
+    },
+    {
+      "name": "Accounts and planning",
+      "item": [
+        {
+          "name": "List accounts and balances",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/accounts"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 && pm.response.json().length) {",
+                  "  pm.collectionVariables.set('accountId', pm.response.json()[0]._id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create bank account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/accounts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman savings\",\n  \"type\": \"Bank\",\n  \"openingBalance\": 1000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('accountId', pm.response.json()._id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get current month budgets",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/planning/budgets?month=2026-12"
+          }
+        },
+        {
+          "name": "Save monthly food budget",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/planning/budgets",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"month\": \"2026-12\",\n  \"category\": \"Food\",\n  \"monthlyLimit\": 5000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List savings goals",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/planning/goals"
+          }
+        },
+        {
+          "name": "Create savings goal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/planning/goals",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman trip goal\",\n  \"targetAmount\": 25000,\n  \"savedAmount\": 4000,\n  \"targetDate\": \"2027-06-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  pm.collectionVariables.set('goalId', pm.response.json()._id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update savings goal progress",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/planning/goals/{{goalId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman trip goal\",\n  \"targetAmount\": 25000,\n  \"savedAmount\": 5000,\n  \"targetDate\": \"2027-06-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete savings goal",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/planning/goals/{{goalId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Recurring schedules",
+      "item": [
+        {
+          "name": "List recurring schedules",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/recurring"
+          }
+        },
+        {
+          "name": "Check due schedules now",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/recurring/process-due"
+          }
+        },
+        {
+          "name": "Create recurring monthly expense",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/recurring",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Postman subscription\",\n  \"amount\": 199,\n  \"type\": \"Expense\",\n  \"category\": \"Subscriptions\",\n  \"accountId\": \"{{accountId}}\",\n  \"frequency\": \"Monthly\",\n  \"nextRun\": \"2027-01-10\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  pm.collectionVariables.set('recurringId', pm.response.json()._id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pause recurring schedule",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/recurring/{{recurringId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"active\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Resume recurring schedule",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/recurring/{{recurringId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete recurring schedule",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/recurring/{{recurringId}}"
+          }
+        },
+        {
+          "name": "Delete empty Postman account",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/accounts/{{accountId}}"
+          }
+        }
+      ]
+    }
+  ]
+}
