@@ -12,6 +12,7 @@ import { connectDB } from "../config/db.js";
 
 const demoEmail = "demo@spendwise.local";
 const demoPassword = "SpendWiseDemo123!";
+const onlyCreateWhenMissing = process.argv.includes("--if-missing");
 
 function monthKey(date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
@@ -22,6 +23,11 @@ async function seedDemo() {
 
   // This script only replaces data for the clearly named demo account.
   let user = await User.findOne({ email: demoEmail });
+  if (user && onlyCreateWhenMissing) {
+    console.log("Demo account already exists; keeping its current data.");
+    await mongoose.disconnect();
+    return;
+  }
   const passwordHash = await bcrypt.hash(demoPassword, 12);
   if (user) {
     user.name = "SpendWise Demo";

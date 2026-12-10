@@ -7,7 +7,7 @@ const browserHost = window.location.hostname;
 // Vite setting still points to a stale server on port 5001.
 const configuredApiUrl = import.meta.env.DEV && localHosts.includes(browserHost)
   ? `${window.location.protocol}//${browserHost}:5011/api`
-  : (import.meta.env.VITE_API_URL || `${window.location.protocol}//${browserHost}:5011/api`);
+  : (import.meta.env.VITE_API_URL || "/api");
 const apiUrl = new URL(configuredApiUrl, window.location.origin);
 
 // Keep the client and API on the same local hostname so the secure session cookie is sent.

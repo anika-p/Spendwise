@@ -23,6 +23,16 @@ People often track spending in scattered notes or spreadsheets, making it hard t
 - Server: Node.js, Express, Mongoose, MongoDB, JWT, bcryptjs, Helmet, express-rate-limit, node-cron.
 - Quality tools: Jest, Supertest, Postman.
 
+## Public demo portal
+
+This repository includes a free Render deployment setup. Click the button to create the hosted app and follow [the deployment guide](docs/DEPLOYMENT.md) to connect a free MongoDB Atlas database:
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/anika-p/Spendwise)
+
+Render provides the public URL after deployment. Open that URL followed by `/login` to reach the sign-in portal. The `localhost` address in the local setup below works only on the computer running the app; it is not a public login link.
+
+Demo credentials for the hosted sample account are `demo@spendwise.local` / `SpendWiseDemo123!`. This is a shared public demo account with sample data only. Anyone can edit its demo records; do not put real financial or personal data in it.
+
 ## Project layout
 
 ```text
@@ -59,7 +69,7 @@ npm install
 npm run dev
 ```
 
-Open the Vite address, usually [http://localhost:5173](http://localhost:5173). The client defaults to `http://localhost:5011/api` if no client environment file is present. Port 5011 avoids older local API processes that may still occupy 5001. Do not overwrite an existing `.env` file. If configuration is needed, use the safe `.env.example` as a reference and enter private values locally. Never share environment values.
+Open the local Vite address, usually [http://localhost:5173](http://localhost:5173). This URL is for your own computer only. The client defaults to `http://localhost:5011/api` if no client environment file is present. Port 5011 avoids older local API processes that may still occupy 5001. Do not overwrite an existing `.env` file. If configuration is needed, use the safe `.env.example` as a reference and enter private values locally. Never share environment values.
 
 The API uses an in-memory random JWT key if none is provided to the process. This keeps local setup simple; after restarting the API, sign in again. For deployment, set private stable values in the hosting provider's environment settings. See [API reference](docs/API.md) and [architecture](docs/ARCHITECTURE.md).
 
@@ -85,6 +95,7 @@ The tests use the separate local `spendwise_test` database, then clear that test
 ## API and project guides
 
 - [API endpoint reference](docs/API.md)
+- [Free public deployment guide](docs/DEPLOYMENT.md)
 - [Request flow and architecture](docs/ARCHITECTURE.md)
 - [Postman testing walkthrough](docs/POSTMAN_TESTING.md)
 - [CA206B syllabus mapping](docs/SYLLABUS_MAPPING.md)

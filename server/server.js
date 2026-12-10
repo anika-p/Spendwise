@@ -12,18 +12,23 @@ import accountRoutes from "./routes/accountRoutes.js";
 import recurringRoutes from "./routes/recurringRoutes.js";
 import { processDueRecurring } from "./controllers/recurringController.js";
 import { errorHandler, notFound } from "./middleware/errorHandler.js";
-import { pathToFileURL } from "node:url";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 
 export const app = express();
 // Port 5011 avoids older local API processes that may still occupy 5001.
 const PORT = process.env.PORT || 5011;
 const allowedOrigins = new Set(
-  (process.env.CLIENT_ORIGINS || "http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174")
+  [process.env.CLIENT_ORIGINS || "http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174",
+    process.env.RENDER_EXTERNAL_URL || ""]
+    .join(",")
     .split(",")
     .map((origin) => origin.trim())
     .filter(Boolean)
 );
+const serverFolder = path.dirname(fileURLToPath(import.meta.url));
+const clientBuildFolder = path.resolve(serverFolder, "../client/dist");
 
 // Helmet adds common browser security headers to API responses.
 app.use(helmet());
@@ -40,7 +45,9 @@ app.use(
 );
 app.use(express.json({ limit: "20kb" }));
 
-app.get("/", (req, res) => res.send("SpendWise API is live"));
+if (process.env.NODE_ENV !== "production") {
+  app.get("/", (req, res) => res.send("SpendWise API is live"));
+}
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok", message: "SpendWise server is healthy", time: new Date().toISOString() });
 });
@@ -49,6 +56,16 @@ app.use("/api/transactions", transactionRoutes);
 app.use("/api", planningRoutes);
 app.use("/api/accounts", accountRoutes);
 app.use("/api/recurring", recurringRoutes);
+
+// In a hosted demo, the same server sends the built React site and API.
+if (process.env.NODE_ENV === "production") {
+  app.use(express.static(clientBuildFolder));
+  app.use((req, res, next) => {
+    if (req.path.startsWith("/api/")) return next();
+    return res.sendFile(path.join(clientBuildFolder, "index.html"));
+  });
+}
+
 app.use(notFound);
 app.use(errorHandler);
 

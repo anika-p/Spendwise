@@ -5,10 +5,13 @@
   "main": "index.js",
   "scripts": {
     "test": "MONGODB_URI=mongodb://127.0.0.1:27017/spendwise_test node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand",
+    "start": "node server.js",
+    "start:demo": "npm run seed:if-missing && npm start",
     "dev": "node server.js",
     "db:start": "sh ./start-local-db.sh",
     "db:stop": "sh ./stop-local-db.sh",
-    "seed": "node scripts/seed.js"
+    "seed": "node scripts/seed.js",
+    "seed:if-missing": "node scripts/seed.js --if-missing"
   },
   "keywords": [],
   "author": "",
